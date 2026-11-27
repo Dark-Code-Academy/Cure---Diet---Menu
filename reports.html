@@ -32,25 +32,10 @@
         .table td { text-align: center; vertical-align: middle; font-size: 13px; }
         .table tbody tr:hover { background: #f8f9fa; }
         
-        .week-badge { padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; color: #fff; }
-        
         .status-badge { padding: 4px 12px; border-radius: 50px; font-size: 12px; }
         .status-badge.new { background: #fff3cd; color: #856404; }
         .status-badge.completed { background: #d4edda; color: #155724; }
         .status-badge.cancelled { background: #f8d7da; color: #721c24; }
-        
-        /* ✅ تنسيق تاريخ اليوم المختار (تحت اسم اليوم) */
-        .day-date-under {
-            display: block;
-            background: #e54750;
-            color: #fff;
-            padding: 2px 8px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-top: 4px;
-            white-space: nowrap;
-        }
         
         .btn-export { background: #28a745; color: #fff; border: none; border-radius: 8px; padding: 8px 20px; }
         .btn-export:hover { background: #218838; color: #fff; }
@@ -60,11 +45,6 @@
         
         .btn-delete-all { background: #6c757d; color: #fff; border: none; border-radius: 8px; padding: 8px 20px; }
         .btn-delete-all:hover { background: #5a6268; color: #fff; }
-        
-        .week-selector { display: flex; gap: 10px; flex-wrap: wrap; }
-        .week-selector .btn-week { border-radius: 50px; padding: 8px 25px; border: 2px solid #e9ecef; background: #fff; transition: all 0.3s; cursor: pointer; }
-        .week-selector .btn-week.active { border-color: #e54750; background: #e54750; color: #fff; }
-        .week-selector .btn-week:hover { border-color: #e54750; }
         
         .filter-input { border-radius: 10px; border: 2px solid #e9ecef; padding: 8px 15px; }
         .filter-input:focus { border-color: #e54750; outline: none; box-shadow: 0 0 0 3px rgba(229,71,80,0.1); }
@@ -96,44 +76,12 @@
             transform: translateY(-3px);
             box-shadow: 0 6px 20px rgba(0,0,0,0.12);
         }
-        .meal-stat-header {
-            margin-bottom: 8px;
-        }
-        .meal-type-label {
-            background: #f8f9fa;
-            color: #495057;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        .meal-stat-body {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .meal-stat-name {
-            flex: 1;
-            font-weight: 600;
-            font-size: 13px;
-            color: #2c3e50;
-            word-break: break-word;
-        }
-        .meal-stat-count {
-            background: #e54750;
-            color: #fff;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 16px;
-            min-width: 45px;
-            text-align: center;
-        }
-        .meal-stat-label {
-            font-size: 11px;
-            color: #6c757d;
-        }
+        .meal-stat-header { margin-bottom: 8px; }
+        .meal-type-label { background: #f8f9fa; color: #495057; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .meal-stat-body { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .meal-stat-name { flex: 1; font-weight: 600; font-size: 13px; color: #2c3e50; word-break: break-word; }
+        .meal-stat-count { background: #e54750; color: #fff; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 16px; min-width: 45px; text-align: center; }
+        .meal-stat-label { font-size: 11px; color: #6c757d; }
         
         @media (max-width: 768px) {
             .stat-card .number { font-size: 20px; }
@@ -167,7 +115,7 @@
     <!-- ===== الفلترة ===== -->
     <div class="filter-card">
         <div class="row g-3 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="fw-bold small">🔍 بحث بالاسم</label>
                 <input type="text" id="searchName" class="filter-input w-100" placeholder="ابحث باسم العميل..." oninput="applyFilters()">
             </div>
@@ -177,7 +125,7 @@
                     <option value="">كل المنيوات</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label class="fw-bold small">📌 الحالة</label>
                 <select id="filterStatus" class="filter-input w-100" onchange="applyFilters()">
                     <option value="">كل الحالات</option>
@@ -190,18 +138,6 @@
                 <label class="fw-bold small">⚡ إجراءات سريعة</label>
                 <div class="d-flex gap-2">
                     <button class="btn btn-primary w-100" onclick="loadReports()">🔄 تحديث</button>
-                </div>
-            </div>
-        </div>
-        
-        <!-- ===== فلترة الأسابيع ===== -->
-        <div class="row mt-3">
-            <div class="col-12">
-                <label class="fw-bold small">📅 فلترة بالأسابيع</label>
-                <div class="week-selector" id="weekFilterButtons">
-                    <button class="btn-week active" data-week="all" onclick="setWeek('all')">
-                        📅 الكل
-                    </button>
                 </div>
             </div>
         </div>
@@ -240,19 +176,13 @@
                 <div class="label">📋 المنيوات المطلوبة</div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="stat-card">
-                <div class="number" id="weekOrders">0</div>
-                <div class="label">📅 طلبات هذا الأسبوع</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-3">
             <div class="stat-card">
                 <div class="number" id="newOrders">0</div>
                 <div class="label">🆕 طلبات جديدة</div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-3">
             <div class="stat-card">
                 <div class="number" id="completedOrders">0</div>
                 <div class="label">✅ طلبات مكتملة</div>
@@ -260,21 +190,21 @@
         </div>
     </div>
 
-<!-- ===== إحصائيات الوجبات (قابل للفتح والقفل) ===== -->
-<div class="table-container mb-4" id="mealsStatsContainer">
-    <div class="d-flex justify-content-between align-items-center" 
-         onclick="toggleMealsStats()" 
-         style="cursor: pointer; user-select: none;">
-        <h5 class="mb-0">
-            <span id="mealsStatsArrow">▼</span>
-            🍽️ إحصائيات الوجبات المطلوبة
-        </h5>
-        <span class="badge bg-info" id="totalMealsCount">0 وجبة</span>
+    <!-- ===== إحصائيات الوجبات (قابل للفتح والقفل) ===== -->
+    <div class="table-container mb-4" id="mealsStatsContainer">
+        <div class="d-flex justify-content-between align-items-center" 
+             onclick="toggleMealsStats()" 
+             style="cursor: pointer; user-select: none;">
+            <h5 class="mb-0">
+                <span id="mealsStatsArrow">▼</span>
+                🍽️ إحصائيات الوجبات المطلوبة
+            </h5>
+            <span class="badge bg-info" id="totalMealsCount">0 وجبة</span>
+        </div>
+        <div class="row g-3 mt-3" id="mealsStatsRow" style="display: none;">
+            <!-- هيتعبى تلقائياً من JS -->
+        </div>
     </div>
-    <div class="row g-3 mt-3" id="mealsStatsRow" style="display: none;">
-        <!-- هيتعبى تلقائياً من JS -->
-    </div>
-</div>
 
     <!-- ===== جدول الطلبات ===== -->
     <div class="table-container">
@@ -302,15 +232,13 @@
                         <th>🌙 العشاء</th>
                         <th>🍰 السناك</th>
                         <th>🥗 السلطة</th>
-                        <th>📊 الأسبوع</th>
-                        <th>📆 نطاق الأسبوع</th>
                         <th>📌 الحالة</th>
                         <th style="width:80px;">⚡</th>
                     </tr>
                 </thead>
                 <tbody id="ordersTable">
                     <tr>
-                        <td colspan="15" class="text-center py-5">
+                        <td colspan="13" class="text-center py-5">
                             <div class="spinner-border text-primary" role="status"></div>
                             <p class="mt-2">جاري تحميل الطلبات...</p>
                         </td>

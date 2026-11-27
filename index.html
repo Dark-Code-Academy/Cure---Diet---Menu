@@ -32,46 +32,17 @@
 <!-- ===== AUTO IMAGE SLIDER ===== -->
 <section class="menu-slider">
     <div class="slider-container">
-
-        <div class="slide active">
-            <img src="images/two.jpg" alt="Cure Diet">
-        </div>
-
-        <div class="slide">
-            <img src="images/twoo.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/one.jpg" alt="Cure Diet">
-        </div>
-
-        <div class="slide">
-            <img src="images/three.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/four.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/five.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/six.jpg" alt="Cure Diet">
-        </div>
-
-        <div class="slide">
-            <img src="images/ate.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/nine.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/ten.jpg" alt="Cure Diet">
-        </div>
-        <div class="slide">
-            <img src="images/eleven.jpg" alt="Cure Diet">
-        </div>
-
-
-       
+        <div class="slide active"><img src="images/two.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/twoo.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/one.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/three.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/four.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/five.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/six.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/ate.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/nine.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/ten.jpg" alt="Cure Diet"></div>
+        <div class="slide"><img src="images/eleven.jpg" alt="Cure Diet"></div>
 
         <!-- نقاط السلايدر -->
         <div class="slider-dots">
@@ -87,94 +58,21 @@
             <span class="dot" onclick="showSlide(9)"></span>
             <span class="dot" onclick="showSlide(10)"></span>
         </div>
-
     </div>
 </section>
 
 <style>
 /* ===== AUTO IMAGE SLIDER ===== */
-
-.menu-slider {
-    width: 100%;
-    padding: 15px 15px 5px;
-    background: #fff;
-}
-
-.slider-container {
-    position: relative;
-    width: 100%;
-    max-width: 1200px;
-    height: 400px;
-    margin: auto;
-    overflow: hidden;
-    border-radius: 20px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.12);
-}
-
-.slide {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.8s ease-in-out;
-}
-
-.slide.active {
-    opacity: 1;
-}
-
-.slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* النقاط */
-.slider-dots {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 7px;
-    z-index: 10;
-}
-
-.dot {
-    width: 9px;
-    height: 9px;
-    background: rgba(255,255,255,0.6);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.dot.active {
-    width: 25px;
-    border-radius: 10px;
-    background: #ffffff;
-}
-
-/* الموبايل */
-@media (max-width: 768px) {
-    .menu-slider {
-        padding: 10px 10px 3px;
-    }
-
-    .slider-container {
-        height: 180px;
-        border-radius: 15px;
-    }
-}
-
-@media (max-width: 480px) {
-    .slider-container {
-        height: 150px;
-        border-radius: 12px;
-    }
-}
+.menu-slider { width: 100%; padding: 15px 15px 5px; background: #fff; }
+.slider-container { position: relative; width: 100%; max-width: 1200px; height: 400px; margin: auto; overflow: hidden; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.12); }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; }
+.slide.active { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slider-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 10; }
+.dot { width: 9px; height: 9px; background: rgba(255,255,255,0.6); border-radius: 50%; cursor: pointer; transition: 0.3s; }
+.dot.active { width: 25px; border-radius: 10px; background: #ffffff; }
+@media (max-width: 768px) { .menu-slider { padding: 10px 10px 3px; } .slider-container { height: 180px; border-radius: 15px; } }
+@media (max-width: 480px) { .slider-container { height: 150px; border-radius: 12px; } }
 </style>
 
 <script>
@@ -183,35 +81,19 @@ const slides = document.querySelectorAll(".slide");
 const dots = document.querySelectorAll(".dot");
 
 function showSlide(index) {
-
-    slides.forEach(slide => {
-        slide.classList.remove("active");
-    });
-
-    dots.forEach(dot => {
-        dot.classList.remove("active");
-    });
-
+    slides.forEach(slide => { slide.classList.remove("active"); });
+    dots.forEach(dot => { dot.classList.remove("active"); });
     currentSlide = index;
-
     slides[currentSlide].classList.add("active");
     dots[currentSlide].classList.add("active");
 }
 
-/* تقليب تلقائي كل 4 ثواني */
 setInterval(() => {
-
     currentSlide++;
-
-    if (currentSlide >= slides.length) {
-        currentSlide = 0;
-    }
-
+    if (currentSlide >= slides.length) { currentSlide = 0; }
     showSlide(currentSlide);
-
 }, 4000);
 </script>
-```
 
 <!-- ===== BREADCRUMB ===== -->
 <div class="breadcrumb-nav">
@@ -222,7 +104,7 @@ setInterval(() => {
                 <span class="fw-bold" id="breadcrumbTitle">اختر المنيو</span>
             </div>
             <div>
-                <span class="badge bg-primary" id="stepCounter">الخطوة 1 من 4</span>
+                <span class="badge bg-primary" id="stepCounter">الخطوة 1 من 3</span>
             </div>
         </div>
     </div>
@@ -240,8 +122,6 @@ setInterval(() => {
             <div class="step-dot">2</div>
             <div class="step-line"></div>
             <div class="step-dot">3</div>
-            <div class="step-line"></div>
-            <div class="step-dot">4</div>
         </div>
         <div class="row g-3 justify-content-center" id="menusContainer">
             <div class="text-center py-5">
@@ -251,49 +131,15 @@ setInterval(() => {
         </div>
     </div>
 
-    <!-- ===== Step 2: Week Selection ===== -->
-    <div id="stepWeek" class="hidden-section fade-in">
-        <h4 class="text-center mb-4">📅 اختر الأسبوع</h4>
+    <!-- ===== Step 2: Days ===== -->
+    <div id="stepDays" class="hidden-section fade-in">
+        <h4 class="text-center mb-4">📅 اختر اليوم</h4>
         <div class="step-indicator">
             <div class="step-dot done">✓</div>
             <div class="step-line done"></div>
             <div class="step-dot active">2</div>
             <div class="step-line"></div>
             <div class="step-dot">3</div>
-            <div class="step-line"></div>
-            <div class="step-dot">4</div>
-        </div>
-
-        <div class="week-selector-box">
-            <div class="week-title">📆 اختر الأسبوع الذي تريد طلب وجباته</div>
-            <div class="week-options" id="weekOptions">
-                <!-- سيتم إنشاؤها بواسطة JavaScript -->
-            </div>
-            <div class="week-info" id="weekInfo">
-                <span class="label">📅 نطاق الأسبوع:</span>
-                <span class="value" id="weekRange">لم يتم الاختيار</span>
-                <span class="badge-week" id="weekBadge">اختر أسبوع</span>
-            </div>
-        </div>
-
-        <div class="text-center mt-3">
-            <button class="btn btn-confirm-week" onclick="confirmWeek()" disabled id="confirmWeekBtn">
-                ✅ تأكيد الأسبوع ومتابعة
-            </button>
-        </div>
-    </div>
-
-    <!-- ===== Step 3: Days ===== -->
-    <div id="stepDays" class="hidden-section fade-in">
-        <h4 class="text-center mb-4">📅 اختر اليوم</h4>
-        <div class="step-indicator">
-            <div class="step-dot done">✓</div>
-            <div class="step-line done"></div>
-            <div class="step-dot done">✓</div>
-            <div class="step-line done"></div>
-            <div class="step-dot active">3</div>
-            <div class="step-line"></div>
-            <div class="step-dot">4</div>
         </div>
         <div class="row g-2 justify-content-center" id="daysContainer">
             <div class="text-center py-5">
@@ -303,7 +149,7 @@ setInterval(() => {
         </div>
     </div>
 
-    <!-- ===== Step 4: Meals ===== -->
+    <!-- ===== Step 3: Meals ===== -->
     <div id="stepMeals" class="hidden-section fade-in">
         <h4 class="text-center mb-4">🍽️ اختر وجباتك</h4>
         <div class="step-indicator">
@@ -311,14 +157,7 @@ setInterval(() => {
             <div class="step-line done"></div>
             <div class="step-dot done">✓</div>
             <div class="step-line done"></div>
-            <div class="step-dot done">✓</div>
-            <div class="step-line"></div>
-            <div class="step-dot active">4</div>
-        </div>
-
-        <!-- معلومات الأسبوع -->
-        <div class="selected-week-info mb-3" id="selectedWeekInfo">
-            <strong>📅 الأسبوع المختار:</strong> <span id="selectedWeekDisplay">-</span>
+            <div class="step-dot active">3</div>
         </div>
 
         <div class="row g-3" id="mealsContainer">

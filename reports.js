@@ -1,5 +1,5 @@
 // ============================================
-// Cure Diet - Reports JavaScript (مع إحصائيات الوجبات)
+// Cure Diet - Reports JavaScript (بدون أسابيع أو تواريخ)
 // ============================================
 
 // ===== Firebase Configuration =====
@@ -23,167 +23,7 @@ const db = firebase.firestore();
 let allOrders = [];
 let filteredOrders = [];
 let selectedOrders = new Set();
-let currentWeek = 'all';
 let menusList = [];
-let allWeeksList = [];
-
-// ============================================================
-// ===== حساب الأسبوع من التاريخ =====
-// ============================================================
-
-function getWeekNumberFromDate(dateStr) {
-    if (!dateStr) return 0;
-    
-    let date = new Date(dateStr);
-    if (isNaN(date.getTime())) {
-        const parts = dateStr.match(/(\d+)\/(\d+)\/(\d+)/);
-        if (parts) {
-            date = new Date(parts[3], parts[2] - 1, parts[1]);
-        }
-    }
-    
-    if (isNaN(date.getTime())) return 0;
-    
-    const saturday = getCurrentWeekSaturday();
-    const diffDays = Math.floor((date - saturday) / (24 * 60 * 60 * 1000));
-    const weekOffset = Math.floor(diffDays / 7);
-    
-    if (weekOffset >= 0 && weekOffset < 4) {
-        return weekOffset + 1;
-    }
-    
-    return 0;
-}
-
-function getCurrentWeekSaturday() {
-    const today = new Date();
-    const currentDay = today.getDay();
-    const saturday = new Date(today);
-    
-    if (currentDay === 6) {
-        saturday.setHours(0, 0, 0, 0);
-        return saturday;
-    }
-    
-    const daysToSaturday = currentDay + 1;
-    saturday.setDate(today.getDate() - daysToSaturday);
-    saturday.setHours(0, 0, 0, 0);
-    return saturday;
-}
-
-function getWeekLabel(weekNum) {
-    if (weekNum === 0) return '-';
-    const weekLetters = ['A', 'B', 'C', 'D'];
-    const index = (weekNum - 1) % 4;
-    return 'الأسبوع ' + weekLetters[index];
-}
-
-function getWeekLetter(weekNum) {
-    if (weekNum === 0) return '-';
-    const weekLetters = ['A', 'B', 'C', 'D'];
-    const index = (weekNum - 1) % 4;
-    return weekLetters[index];
-}
-
-// ============================================================
-// ===== حساب تاريخ اليوم المختار =====
-// ============================================================
-
-function getOrderSelectedDate(order) {
-    if (!order.day || !order.week_range) {
-        return '-';
-    }
-
-    const match = order.week_range.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-
-    if (!match) {
-        return '-';
-    }
-
-    const startDate = new Date(
-        parseInt(match[3]),
-        parseInt(match[2]) - 1,
-        parseInt(match[1])
-    );
-
-    const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-    const dayIndex = days.indexOf(order.day);
-
-    if (dayIndex === -1) {
-        return '-';
-    }
-
-    const selectedDate = new Date(startDate);
-    selectedDate.setDate(startDate.getDate() + dayIndex);
-
-    const d = String(selectedDate.getDate()).padStart(2, '0');
-    const m = String(selectedDate.getMonth() + 1).padStart(2, '0');
-    const y = selectedDate.getFullYear();
-
-    return d + '/' + m + '/' + y;
-}
-
-// ============================================================
-// ===== جلب الأسابيع =====
-// ============================================================
-
-async function loadWeeksList() {
-    try {
-        const snapshot = await db.collection('weeks')
-            .where('active', '==', true)
-            .orderBy('week_number', 'asc')
-            .get();
-        
-        allWeeksList = [];
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            allWeeksList.push({
-                id: doc.id,
-                week_number: data.week_number,
-                week_name: data.week_name,
-                start_date: data.start_date,
-                end_date: data.end_date,
-                is_current: data.is_current || false
-            });
-        });
-        
-        populateWeekFilter();
-        
-        console.log('✅ Weeks loaded:', allWeeksList.length);
-        return allWeeksList;
-    } catch (error) {
-        console.error('❌ Error loading weeks:', error);
-        return [];
-    }
-}
-
-// ============================================================
-// ===== populate Week Filter =====
-// ============================================================
-
-function populateWeekFilter() {
-    const container = document.getElementById('weekFilterButtons');
-    if (!container) return;
-    
-    const currentWeekValue = currentWeek;
-    
-    container.innerHTML = `
-        <button class="btn-week active" data-week="all" onclick="setWeek('all')">
-            📅 الكل
-        </button>
-    `;
-    
-    allWeeksList.forEach(week => {
-        const isActive = currentWeekValue === week.week_number.toString() ? 'active' : '';
-        const currentBadge = week.is_current ? '📍' : '';
-        container.innerHTML += `
-            <button class="btn-week ${isActive}" data-week="${week.week_number}" onclick="setWeek('${week.week_number}')">
-                ${currentBadge} ${week.week_name}
-                <span style="font-size:10px;display:block;color:#6c757d;">${week.start_date} → ${week.end_date}</span>
-            </button>
-        `;
-    });
-}
 
 // ============================================================
 // ===== جلب البيانات =====
@@ -194,7 +34,7 @@ async function loadReports() {
     const tbody = document.getElementById('ordersTable');
     tbody.innerHTML = `
         <tr>
-            <td colspan="15" class="text-center py-5">
+            <td colspan="13" class="text-center py-5">
                 <div class="spinner-border text-primary" role="status"></div>
                 <p class="mt-2">جاري تحميل الطلبات...</p>
             </td>
@@ -209,8 +49,6 @@ async function loadReports() {
         });
         populateMenuFilter();
         
-        await loadWeeksList();
-        
         const ordersSnapshot = await db.collection('orders')
             .orderBy('timestamp', 'desc')
             .get();
@@ -218,29 +56,9 @@ async function loadReports() {
         allOrders = [];
         ordersSnapshot.forEach(doc => {
             const data = doc.data();
-            let weekNum = 0;
-            let weekName = data.week || '';
-            
-            if (weekName && weekName.includes('الأسبوع ')) {
-                const letter = weekName.replace('الأسبوع ', '').trim();
-                const weekLetters = ['A', 'B', 'C', 'D'];
-                const index = weekLetters.indexOf(letter);
-                if (index !== -1) {
-                    weekNum = index + 1;
-                }
-            }
-            
-            if (weekNum === 0) {
-                weekNum = getWeekNumberFromDate(data.timestamp || data.createdAt || data.order_date);
-            }
-            
             allOrders.push({
                 id: doc.id,
-                ...data,
-                week_number: weekNum,
-                weekLabel: weekName || getWeekLabel(weekNum),
-                weekLetter: getWeekLetter(weekNum),
-                weekRange: data.week_range || '-'
+                ...data
             });
         });
         
@@ -252,7 +70,7 @@ async function loadReports() {
         console.error('❌ Error loading reports:', error);
         tbody.innerHTML = `
             <tr>
-                <td colspan="15" class="text-center py-5 text-danger">
+                <td colspan="13" class="text-center py-5 text-danger">
                     ⚠️ خطأ في تحميل البيانات: ${error.message}
                     <br>
                     <button class="btn btn-primary btn-sm mt-2" onclick="loadReports()">🔄 إعادة المحاولة</button>
@@ -294,29 +112,11 @@ function applyFilters() {
         if (filterStatus && order.status !== filterStatus) {
             return false;
         }
-        if (currentWeek !== 'all') {
-            const weekNum = parseInt(currentWeek);
-            if (order.week_number !== weekNum) {
-                return false;
-            }
-        }
         return true;
     });
     
     renderTable();
     updateStats();
-}
-
-// ============================================================
-// ===== set Week =====
-// ============================================================
-
-function setWeek(week) {
-    currentWeek = week;
-    document.querySelectorAll('#weekFilterButtons .btn-week').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.week === week);
-    });
-    applyFilters();
 }
 
 // ============================================================
@@ -331,7 +131,7 @@ function renderTable() {
     if (filteredOrders.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="15" class="text-center py-5 text-muted">
+                <td colspan="13" class="text-center py-5 text-muted">
                     📭 لا توجد طلبات تطابق معايير البحث
                 </td>
             </tr>
@@ -343,18 +143,6 @@ function renderTable() {
     filteredOrders.forEach((order, index) => {
         const isChecked = selectedOrders.has(order.id) ? 'checked' : '';
         
-        const weekDisplay = order.weekLabel || 'غير محدد';
-        const weekRangeDisplay = order.week_range || '-';
-        
-        let weekColor = '#6c757d';
-        if (order.weekLetter === 'A') weekColor = '#ff6b6b';
-        else if (order.weekLetter === 'B') weekColor = '#4ecdc4';
-        else if (order.weekLetter === 'C') weekColor = '#45b7d1';
-        else if (order.weekLetter === 'D') weekColor = '#96ceb4';
-        
-        // ✅ تاريخ اليوم المختار
-        const dayDate = getOrderSelectedDate(order);
-        
         html += `
             <tr>
                 <td>
@@ -363,22 +151,13 @@ function renderTable() {
                 <td>${index + 1}</td>
                 <td style="font-size:11px;color:#6c757d;">${order.timestamp || order.createdAt || '-'}</td>
                 <td><strong>${order.menu || '-'}</strong></td>
-                <td>
-                    <strong>${order.day || '-'}</strong>
-                    <span class="day-date-under">${dayDate}</span>
-                </td>
+                <td><strong>${order.day || '-'}</strong></td>
                 <td><strong>${order.customer_name || '-'}</strong></td>
                 <td>${order.breakfast || '-'}</td>
                 <td>${order.lunch || '-'}</td>
                 <td>${order.dinner || '-'}</td>
                 <td>${order.snack || '-'}</td>
                 <td>${order.salad || '-'}</td>
-                <td>
-                    <span class="week-badge" style="background:${weekColor};">
-                        ${weekDisplay}
-                    </span>
-                </td>
-                <td style="font-size:11px;color:#6c757d;">${weekRangeDisplay}</td>
                 <td>
                     <select class="form-select form-select-sm" style="width:100px;font-size:12px;" onchange="updateStatus('${order.id}', this.value)">
                         <option value="جديد" ${order.status === 'جديد' ? 'selected' : ''}>جديد</option>
@@ -408,11 +187,6 @@ function updateStats() {
     const uniqueMenus = new Set(allOrders.map(o => o.menu).filter(Boolean));
     document.getElementById('totalMenus').textContent = uniqueMenus.size;
     
-    const currentWeekOrders = allOrders.filter(o => {
-        return allWeeksList.some(w => w.is_current && o.week_number === w.week_number);
-    });
-    document.getElementById('weekOrders').textContent = currentWeekOrders.length;
-    
     const newOrders = allOrders.filter(o => o.status === 'جديد');
     document.getElementById('newOrders').textContent = newOrders.length;
     
@@ -432,7 +206,6 @@ function updateMealsStats() {
     const countBadge = document.getElementById('totalMealsCount');
     if (!container) return;
     
-    // ✅ عدّ الوجبات من الطلبات المفلترة
     const mealsCount = {};
     let totalMeals = 0;
     
@@ -464,7 +237,6 @@ function updateMealsStats() {
         });
     });
     
-    // ✅ ترتيب حسب العدد (الأكثر أولاً)
     const mealsArray = Object.values(mealsCount).sort((a, b) => b.count - a.count);
     
     if (countBadge) countBadge.textContent = totalMeals + ' وجبة';
@@ -478,7 +250,6 @@ function updateMealsStats() {
         return;
     }
     
-    // ✅ عرض البطاقات
     let html = '';
     mealsArray.forEach(meal => {
         html += `
@@ -633,20 +404,17 @@ function exportCSV() {
         return;
     }
     
-    const headers = ['وقت الطلب', 'المنيو', 'اليوم', 'تاريخ اليوم المطلوب', 'العميل', 'الفطور', 'الغداء', 'العشاء', 'السناك', 'السلطة', 'الأسبوع', 'نطاق الأسبوع', 'الحالة'];
+    const headers = ['وقت الطلب', 'المنيو', 'اليوم', 'العميل', 'الفطور', 'الغداء', 'العشاء', 'السناك', 'السلطة', 'الحالة'];
     const rows = filteredOrders.map(order => [
         order.timestamp || order.createdAt || '',
         order.menu || '',
         order.day || '',
-        getOrderSelectedDate(order),
         order.customer_name || '',
         order.breakfast || '',
         order.lunch || '',
         order.dinner || '',
         order.snack || '',
         order.salad || '',
-        order.weekLabel || '',
-        order.week_range || '',
         order.status || 'جديد'
     ]);
     
@@ -692,17 +460,6 @@ function createToastContainer() {
 }
 
 // ============================================================
-// ===== إعادة تحميل الأسابيع =====
-// ============================================================
-
-async function refreshWeeks() {
-    showToast('🔄 جاري تحديث الأسابيع...', 'warning');
-    await loadWeeksList();
-    applyFilters();
-    showToast('✅ تم تحديث الأسابيع', 'success');
-}
-
-// ============================================================
 // ===== التشغيل عند التحميل =====
 // ============================================================
 
@@ -714,7 +471,6 @@ document.addEventListener('DOMContentLoaded', function() {
 // ===== جعل الدوال متاحة عالمياً =====
 window.loadReports = loadReports;
 window.applyFilters = applyFilters;
-window.setWeek = setWeek;
 window.exportCSV = exportCSV;
 window.deleteSingleOrder = deleteSingleOrder;
 window.deleteSelectedOrders = deleteSelectedOrders;
@@ -723,7 +479,6 @@ window.deleteAllOrders = deleteAllOrders;
 window.toggleOrder = toggleOrder;
 window.toggleSelectAll = toggleSelectAll;
 window.updateStatus = updateStatus;
-window.refreshWeeks = refreshWeeks;
 
 console.log('✅ All reports functions defined!');
 

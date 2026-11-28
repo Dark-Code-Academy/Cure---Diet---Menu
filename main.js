@@ -1,5 +1,5 @@
 // ============================================
-// Cure Diet - main.js (النسخة النهائية المفتوحة)
+// Cure Diet - main.js (النسخة النهائية المفتوحة + دعم الآيفون)
 // ============================================
 
 console.log('✅ main.js loaded!');
@@ -24,7 +24,7 @@ console.log('✅ Firebase initialized');
 // ===== Constants =====
 // ============================================================
 
-const PHONE_NUMBER = '96566473580';
+const PHONE_NUMBER = '96566473580'; // تأكد أن الرقم بدون + وبدون مسافات
 const DAYS_AR = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
 const MEAL_TYPES = [
@@ -442,8 +442,16 @@ async function submitOrder() {
     message += 'الاسناك : ' + (selectedMeals.snack || '') + '\n';
     message += 'السلطة : ' + (selectedMeals.salad || '');
 
-    var url = 'https://wa.me/+' + PHONE_NUMBER + '?text=' + encodeURIComponent(message);
-    window.open(url, '_blank');
+    var url = 'https://wa.me/' + PHONE_NUMBER + '?text=' + encodeURIComponent(message);
+
+    // ✅ طريقة فتح الواتساب المتوافقة مع الآيفون والأندرويد
+    var link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
     alert('✅ تم إرسال الطلب بنجاح!');
 
